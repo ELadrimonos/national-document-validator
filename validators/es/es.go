@@ -85,9 +85,9 @@ func (v *ESValidator) ExtractInfo(doc string) (map[string]interface{}, error) {
 // Generate creates a random valid DNI.
 // Note: This generates a DNI, not a NIE.
 func (v *ESValidator) Generate() (string, error) {
-	rand.Seed(time.Now().UnixNano())
-	// Generate a random 8-digit number
-	num := rand.Intn(100000000)
+	r := rand.New(rand.NewSource(time.Now().UnixNano()))
+
+	num := r.Intn(100000000)
 	numStr := fmt.Sprintf("%08d", num)
 
 	// Calculate the letter

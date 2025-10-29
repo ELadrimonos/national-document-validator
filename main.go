@@ -3,46 +3,48 @@ package main
 import (
 	"fmt"
 	"national-document-validator/validators"
+	"national-document-validator/validators/ar"
 	"national-document-validator/validators/es"
 )
 
 func main() {
+	// --- Setup ---
 	v := validators.NewValidator()
+
+	// Register the validators you need
 	v.Register("es", &es.ESValidator{})
+	v.Register("ar", &ar.ARValidator{})
 
-	doc := "53892800M"
-	err := v.Validate("es", doc)
+	// --- Spanish Validator Example ---
+	fmt.Println("--- Spain (ES) ---")
+	docES, _ := v.Generate("es")
+	err := v.Validate("es", docES)
 	if err != nil {
-		fmt.Printf("Document '%s' is invalid: %v\n", doc, err)
+		fmt.Printf("Document '%s' is invalid: %v\n", docES, err)
 	} else {
-		fmt.Printf("Document '%s' is valid.\n", doc)
+		fmt.Printf("Document '%s' is valid.\n", docES)
 	}
-
-	maskedDoc, err := v.Mask("es", doc)
+	maskedDoc, err := v.Mask("es", docES)
 	if err != nil {
 		fmt.Printf("Could not mask document: %v\n", err)
 	} else {
 		fmt.Printf("Masked document: %s\n", maskedDoc)
 	}
 
-	docType, err := v.GetType("es", doc)
+	// --- Argentinian Validator Example ---
+	fmt.Println("\n--- Argentina (AR) ---")
+	docAR, _ := v.Generate("ar")
+	err = v.Validate("ar", docAR)
 	if err != nil {
-		fmt.Printf("Could not get document type: %v\n", err)
+		fmt.Printf("Document '%s' is invalid: %v\n", docAR, err)
 	} else {
-		fmt.Printf("Document type: %s\n", docType)
+		fmt.Printf("Document '%s' is valid.\n", docAR)
+	}
+	maskedDocAR, err := v.Mask("ar", docAR)
+	if err != nil {
+		fmt.Printf("Could not mask document: %v\n", err)
+	} else {
+		fmt.Printf("Masked document: %s\n", maskedDocAR)
 	}
 
-	info, err := v.ExtractInfo("es", doc)
-	if err != nil {
-		fmt.Printf("Could not extract info: %v\n", err)
-	} else {
-		fmt.Printf("Extracted info: %v\n", info)
-	}
-
-	generatedDoc, err := v.Generate("es")
-	if err != nil {
-		fmt.Printf("Could not generate document: %v\n", err)
-	} else {
-		fmt.Printf("Generated document: %s\n", generatedDoc)
-	}
 }
