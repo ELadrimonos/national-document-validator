@@ -12,6 +12,10 @@ type DocumentValidator interface {
 	CalculateChecksum(doc string) (string, error)
 	Normalize(doc string) string
 	Mask(doc string) string
+
+	GetType(doc string) string
+	ExtractInfo(doc string) (map[string]interface{}, error)
+	Generate() (string, error)
 }
 
 // Validator agrupa todos los validadores.
@@ -23,10 +27,6 @@ func NewValidator() *Validator {
 	v := &Validator{
 		validators: make(map[string]DocumentValidator),
 	}
-	// Registrar los validadores específicos por país.
-	// v.Register("es", &ESValidator{})
-	// v.Register("ar", &ARValidator{})
-	// ... otros países
 	return v
 }
 
@@ -50,4 +50,28 @@ func (v *Validator) Mask(countryCode, doc string) (string, error) {
 		return "", errors.New("country code not supported")
 	}
 	return validator.Mask(doc), nil
+}
+
+func (v *Validator) GetType(countryCode, doc string) (string, error) {
+	validator, ok := v.validators[strings.ToLower(countryCode)]
+	if !ok {
+		return "", errors.New("country code not supported")
+	}
+	return validator.GetType(doc), nil
+}
+
+func (v *Validator) ExtractInfo(countryCode, doc string) (map[string]interface{}, error) {
+	validator, ok := v.validators[strings.ToLower(countryCode)]
+	if !ok {
+		return nil, errors.New("country code not supported")
+	}
+	return validator.ExtractInfo(doc)
+}
+
+func (v *Validator) Generate(countryCode string) (string, error) {
+	validator, ok := v.validators[strings.ToLower(countryCode)]
+	if !ok {
+		return "", errors.New("country code not supported")
+	}
+	return validator.Generate()
 }

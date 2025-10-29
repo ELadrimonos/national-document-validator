@@ -2,9 +2,12 @@ package es
 
 import (
 	"errors"
+	"fmt"
+	"math/rand"
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var (
@@ -52,6 +55,48 @@ func (v *ESValidator) Normalize(doc string) string {
 // Mask masks the DNI for privacy.
 func (v *ESValidator) Mask(doc string) string {
 	return DNI(doc).Mask()
+}
+
+// GetType returns the type of the document, either "DNI" or "NIE".
+func (v *ESValidator) GetType(doc string) string {
+	if DNI(doc).IsNIE() {
+		return "NIE"
+	}
+	return "DNI"
+}
+
+// ExtractInfo extracts information from the document.
+// For Spanish DNI/NIE, no information like date of birth is encoded.
+// This method extracts the number and control letter.
+func (v *ESValidator) ExtractInfo(doc string) (map[string]interface{}, error) {
+	d := DNI(doc).Normalize()
+	if err := d.IsValid(); err != nil {
+		return nil, err
+	}
+
+	info := make(map[string]interface{})
+	info["number"] = d.GetNumber()
+	info["letter"] = string(d[len(d)-1])
+	info["type"] = v.GetType(doc)
+
+	return info, nil
+}
+
+// Generate creates a random valid DNI.
+// Note: This generates a DNI, not a NIE.
+func (v *ESValidator) Generate() (string, error) {
+	rand.Seed(time.Now().UnixNano())
+	// Generate a random 8-digit number
+	num := rand.Intn(100000000)
+	numStr := fmt.Sprintf("%08d", num)
+
+	// Calculate the letter
+	letter, err := v.CalculateChecksum(numStr)
+	if err != nil {
+		return "", err
+	}
+
+	return numStr + letter, nil
 }
 
 // GetLetter calculates the control letter for the DNI or NIE number.

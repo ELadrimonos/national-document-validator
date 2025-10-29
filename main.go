@@ -24,4 +24,25 @@ func main() {
 	} else {
 		fmt.Printf("Masked document: %s\n", maskedDoc)
 	}
+
+	docType, err := v.GetType("es", doc)
+	if err != nil {
+		fmt.Printf("Could not get document type: %v\n", err)
+	} else {
+		fmt.Printf("Document type: %s\n", docType)
+	}
+
+	info, err := v.ExtractInfo("es", doc)
+	if err != nil {
+		fmt.Printf("Could not extract info: %v\n", err)
+	} else {
+		fmt.Printf("Extracted info: %v\n", info)
+	}
+
+	generatedDoc, err := v.Generate("es")
+	if err != nil {
+		fmt.Printf("Could not generate document: %v\n", err)
+	} else {
+		fmt.Printf("Generated document: %s\n", generatedDoc)
+	}
 }
