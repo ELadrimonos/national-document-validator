@@ -14,32 +14,22 @@ var (
 	ErrInvalidFormat = errors.New("invalid AR DNI format")
 )
 
+// DNI is a type for Argentinian National Identity Document.
+type DNI string
+
 // ARValidator is the validator for Argentinian documents.
 type ARValidator struct{}
 
 // IsValid checks if the document is a valid Argentinian DNI.
 func (v *ARValidator) IsValid(doc string) error {
-	clean := v.Normalize(doc)
-	// After normalization, the DNI must be 8 digits long.
-	if len(clean) != 8 {
-		return ErrInvalidFormat
-	}
-	// It must contain only digits.
-	if !regexp.MustCompile(`^\d{8}$`).MatchString(clean) {
-		return ErrInvalidFormat
-	}
-	// Argentinian DNI has no checksum digit, so only format is validated.
-	return nil
+	return DNI(doc).IsValid()
 }
 
 // IsFormatValid checks if the document format is valid before normalization.
-// It allows for numbers with 7 or 8 digits, optionally separated by dots or spaces.
 func (v *ARValidator) IsFormatValid(doc string) error {
-	// Check for allowed characters (digits, dots, spaces).
 	if !regexp.MustCompile(`^[\d\s.]+$`).MatchString(doc) {
 		return ErrInvalidFormat
 	}
-	// After normalization, it should be 8 digits.
 	clean := v.Normalize(doc)
 	if len(clean) != 8 {
 		return ErrInvalidFormat
@@ -47,52 +37,38 @@ func (v *ARValidator) IsFormatValid(doc string) error {
 	return nil
 }
 
-// CalculateChecksum for Argentinian DNI.
-// Argentinian DNI does not have a checksum letter.
+// CalculateChecksum for Argentinian DNI (it has no checksum).
 func (v *ARValidator) CalculateChecksum(doc string) (string, error) {
 	return "", nil // No checksum
 }
 
-// Normalize normalizes the DNI to a standard format (8 digits, no separators).
+// Normalize normalizes the DNI to a standard format.
 func (v *ARValidator) Normalize(doc string) string {
-	// Remove dots and spaces
-	clean := strings.ReplaceAll(strings.ReplaceAll(doc, ".", ""), " ", "")
-
-	// If it has 7 digits, pad with a leading zero.
-	if len(clean) == 7 {
-		clean = "0" + clean
-	}
-	return clean
+	return string(DNI(doc).Normalize())
 }
 
-// Mask masks the DNI for privacy, showing only the last 4 digits.
+// Mask masks the DNI for privacy.
 func (v *ARValidator) Mask(doc string) string {
-	clean := v.Normalize(doc)
-	if len(clean) <= 4 {
-		return strings.Repeat("*", len(clean))
-	}
-	return strings.Repeat("*", len(clean)-4) + clean[len(clean)-4:]
+	return DNI(doc).Mask()
 }
 
-// GetType returns the type of the document. For Argentina, it's always "DNI".
+// GetType returns the type of the document.
 func (v *ARValidator) GetType(_ string) string {
 	return "DNI"
 }
 
 // ExtractInfo extracts available information from the DNI number.
-// For Argentinian DNI, the number is sequential and can be used to estimate
-// the birth period of the person.
 func (v *ARValidator) ExtractInfo(doc string) (map[string]interface{}, error) {
-	if err := v.IsValid(doc); err != nil {
+	d := DNI(doc)
+	if err := d.IsValid(); err != nil {
 		return nil, err
 	}
-	clean := v.Normalize(doc)
+	clean := d.Normalize()
 	info := make(map[string]interface{})
-	info["number"] = clean
+	info["number"] = string(clean)
 	info["type"] = v.GetType(doc)
 
-	// Estimate approximate birth year based on the number
-	num, _ := strconv.Atoi(clean)
+	num, _ := strconv.Atoi(string(clean))
 	switch {
 	case num < 10000000:
 		info["approx_birth_period"] = "Before 1970"
@@ -109,11 +85,42 @@ func (v *ARValidator) ExtractInfo(doc string) (map[string]interface{}, error) {
 	return info, nil
 }
 
-// Generate creates a random valid DNI (8 digits) formatted with dots.
+// Generate creates a random valid DNI.
 func (v *ARValidator) Generate() (string, error) {
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
 	num := r.Intn(90000000) + 10000000 // 8 digits
 	dni := fmt.Sprintf("%08d", num)
-	// Format with dots: XX.XXX.XXX
 	return fmt.Sprintf("%s.%s.%s", dni[:2], dni[2:5], dni[5:]), nil
+}
+
+// --- Methods on DNI type ---
+
+// IsValid checks if the DNI has a valid format.
+func (d DNI) IsValid() error {
+	clean := d.Normalize()
+	if len(clean) != 8 {
+		return ErrInvalidFormat
+	}
+	if !regexp.MustCompile(`^\d{8}$`).MatchString(string(clean)) {
+		return ErrInvalidFormat
+	}
+	return nil
+}
+
+// Normalize standardizes the DNI to 8 digits with no separators.
+func (d DNI) Normalize() DNI {
+	clean := strings.ReplaceAll(strings.ReplaceAll(string(d), ".", ""), " ", "")
+	if len(clean) == 7 {
+		clean = "0" + clean
+	}
+	return DNI(clean)
+}
+
+// Mask masks the DNI for privacy.
+func (d DNI) Mask() string {
+	clean := d.Normalize()
+	if len(clean) <= 4 {
+		return strings.Repeat("*", len(string(clean)))
+	}
+	return strings.Repeat("*", len(string(clean))-4) + string(clean[len(string(clean))-4:])
 }

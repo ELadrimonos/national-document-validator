@@ -47,4 +47,17 @@ func main() {
 		fmt.Printf("Masked document: %s\n", maskedDocAR)
 	}
 
+	// --- Comparison Example ---
+	fmt.Println("\n--- Comparison Example (ES) ---")
+	doc1 := "53.892.800-M"
+	doc2 := "53892800M"
+	areEqual, err := v.Compare("es", doc1, doc2)
+	if err != nil {
+		fmt.Printf("Could not compare documents: %v\n", err)
+	} else if areEqual {
+		fmt.Printf("Documents '%s' and '%s' are equal.\n", doc1, doc2)
+	} else {
+		fmt.Printf("Documents '%s' and '%s' are different.\n", doc1, doc2)
+	}
+
 }

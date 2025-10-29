@@ -75,3 +75,14 @@ func (v *Validator) Generate(countryCode string) (string, error) {
 	}
 	return validator.Generate()
 }
+
+// Compare normaliza y compara dos documentos del mismo país.
+func (v *Validator) Compare(countryCode, doc1, doc2 string) (bool, error) {
+	validator, ok := v.validators[strings.ToLower(countryCode)]
+	if !ok {
+		return false, errors.New("country code not supported")
+	}
+	normalized1 := validator.Normalize(doc1)
+	normalized2 := validator.Normalize(doc2)
+	return normalized1 == normalized2, nil
+}

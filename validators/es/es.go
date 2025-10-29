@@ -167,6 +167,7 @@ func (d DNI) Normalize() DNI {
 	// Remove spaces, hyphens, and other special characters
 	dniStr = strings.ReplaceAll(dniStr, " ", "")
 	dniStr = strings.ReplaceAll(dniStr, "-", "")
+	dniStr = strings.ReplaceAll(dniStr, ".", "")
 	dniStr = strings.ToUpper(dniStr)
 	return DNI(dniStr)
 }
@@ -208,10 +209,4 @@ func (d DNI) Mask() string {
 
 	// For DNI: asterisks + last 4 characters
 	return "*****" + dniStr[5:]
-}
-
-// Compare compares two DNIs after normalizing them.
-// Useful for searches and deduplication.
-func (d DNI) Compare(other DNI) bool {
-	return d.Normalize() == other.Normalize()
 }
