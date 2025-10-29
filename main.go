@@ -2,9 +2,10 @@ package main
 
 import (
 	"fmt"
-	"national-document-validator/validators"
-	"national-document-validator/validators/ar"
-	"national-document-validator/validators/es"
+
+	"github.com/ELadrimonos/national-document-validator/validators"
+	"github.com/ELadrimonos/national-document-validator/validators/ar"
+	"github.com/ELadrimonos/national-document-validator/validators/es"
 )
 
 func main() {
