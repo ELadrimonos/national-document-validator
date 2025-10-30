@@ -5,6 +5,7 @@ import (
 
 	"github.com/ELadrimonos/national-document-validator/validators"
 	"github.com/ELadrimonos/national-document-validator/validators/ar"
+	"github.com/ELadrimonos/national-document-validator/validators/cl"
 	"github.com/ELadrimonos/national-document-validator/validators/es"
 )
 
@@ -15,6 +16,7 @@ func main() {
 	// Register the validators you need
 	v.Register("es", &es.ESValidator{})
 	v.Register("ar", &ar.ARValidator{})
+	v.Register("cl", &cl.CLValidator{})
 
 	// --- Spanish Validator Example ---
 	fmt.Println("--- Spain (ES) ---")
@@ -46,6 +48,22 @@ func main() {
 		fmt.Printf("Could not mask document: %v\n", err)
 	} else {
 		fmt.Printf("Masked document: %s\n", maskedDocAR)
+	}
+
+	// --- Chilean Validator Example ---
+	fmt.Println("\n--- Chile (CL) ---")
+	docCL, _ := v.Generate("cl")
+	err = v.Validate("cl", docCL)
+	if err != nil {
+		fmt.Printf("Document '%s' is invalid: %v\n", docCL, err)
+	} else {
+		fmt.Printf("Document '%s' is valid.\n", docCL)
+	}
+	maskedDocCL, err := v.Mask("cl", docCL)
+	if err != nil {
+		fmt.Printf("Could not mask document: %v\n", err)
+	} else {
+		fmt.Printf("Masked document: %s\n", maskedDocCL)
 	}
 
 	// --- Comparison Example ---
